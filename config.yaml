@@ -1,7 +1,7 @@
 # Настройки троль-бота. Все оценки — в сантипешках (100 = одна пешка) с точки зрения бота.
 
 engine:
-  path: engine/stockfish/stockfish-linux-x86-64-universal
+  path: auto             # auto = engine/stockfish/... или stockfish из PATH; можно указать свой путь
   threads: 2
   hash_mb: 128
   nodes: 600000          # максимум узлов на анализ одного хода

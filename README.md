@@ -58,7 +58,9 @@ SERIOUS       TEASE          FINISH
 | `clock.py` | время на анализ и «тягучие» паузы |
 | `taunts.py` | фразы для чата (RU/EN) и ограничение частоты |
 | `game.py` | ведение одной партии через Lichess Bot API |
-| `bot.py` | точка входа: приём вызовов, запуск партий |
+| `bot.py` | точка входа для Lichess: приём вызовов, запуск партий |
+| `play.py` | игра с ботом в терминале, без Lichess |
+| `install.py` | установка в одну команду на любой системе |
 | `upgrade_to_bot.py` | однократный перевод аккаунта в BOT |
 | `sim.py` | локальный матч против Stockfish для проверки силы |
 | `config.yaml` | все настройки |
@@ -66,43 +68,67 @@ SERIOUS       TEASE          FINISH
 
 ---
 
-## 🚀 Установка и запуск
+## 📥 Скачать и установить
 
-Нужны Linux x86-64 и Python 3.10 или новее.
+Работает на **Windows, macOS и Linux**. Нужен только [Python 3.10+](https://www.python.org/downloads/). На Windows при установке Python поставьте галочку **«Add Python to PATH»**.
 
-### 1. Код и зависимости
+### 1. Скачайте бота
+- **Просто:** откройте [последний релиз](https://github.com/0YangHorse0/troll-chess-bot/releases/latest), скачайте **Source code (zip)** и распакуйте.
+- **Через git:**
+  ```bash
+  git clone https://github.com/0YangHorse0/troll-chess-bot.git
+  cd troll-chess-bot
+  ```
+
+### 2. Установите (один раз)
+| Windows | macOS / Linux |
+|---|---|
+| дважды кликните **`install.bat`** | в папке бота: `python3 install.py` |
+
+Установщик создаст окружение Python, поставит библиотеки и сам скачает Stockfish 19 для вашей системы.
+
+---
+
+## 🎮 Сыграть с ботом прямо сейчас (без Lichess)
+
+| Windows | macOS / Linux |
+|---|---|
+| дважды кликните **`play.bat`** | `./play.sh` |
+
+Ходы вводятся обычной записью: `e4`, `Nf3`, `O-O`, `exd5`, `e8=Q` или координатами `e2e4`. Чтобы сдаться, напишите `сдаюсь`.
+
+Дополнительные параметры:
 ```bash
-git clone https://github.com/0YangHorse0/troll-chess-bot.git
-cd troll-chess-bot
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-./install_engine.sh        # скачивает Stockfish 19 в engine/
+./play.sh --color white     # выбрать цвет (white / black / random)
+./play.sh --think 3         # дать боту больше времени — играет сильнее
+./play.sh --ascii           # если в терминале не отображаются фигуры
 ```
 
-### 2. Аккаунт бота на Lichess
+---
+
+## 🌐 Запустить своего бота на Lichess
+
+Тогда с ним смогут играть все желающие онлайн.
+
 1. Зарегистрируйте **новый** аккаунт на [lichess.org](https://lichess.org/signup). На нём не должно быть ни одной сыгранной партии.
 2. Войдите в него и создайте токен с правом `bot:play`:
    [создать токен](https://lichess.org/account/oauth/token/create?scopes[]=bot:play&description=TrollBot)
-3. Положите токен в `.env`:
-   ```bash
-   cp .env.example .env
-   nano .env          # LICHESS_TOKEN=lip_...
+3. Откройте в папке бота файл **`.env`** (его создал установщик) и впишите токен:
+   ```
+   LICHESS_TOKEN=lip_ваш_токен
    ```
 4. Переведите аккаунт в BOT. ⚠️ **Это необратимо.**
-   ```bash
-   .venv/bin/python upgrade_to_bot.py
-   ```
+   - Windows: `.venv\Scripts\python.exe upgrade_to_bot.py`
+   - macOS / Linux: `.venv/bin/python upgrade_to_bot.py`
+
    Для подтверждения введите имя аккаунта точно так, как оно написано на Lichess.
+5. Запустите бота: **`bot.bat`** (Windows) или `./bot.sh` (macOS / Linux).
 
-### 3. Запуск
-```bash
-.venv/bin/python bot.py
-```
-Когда появится `Жду вызовов...`, вызовите бота на партию со своего обычного аккаунта: зайдите на страницу бота и нажмите **«Вызвать на партию»**.
+Когда появится `Жду вызовов...`, вызовите бота на партию со своего обычного аккаунта: зайдите на страницу бота и нажмите **«Вызвать на партию»**. Пока программа запущена, бот онлайн.
 
-Чтобы бот работал в фоне:
+Чтобы бот работал в фоне на Linux или macOS:
 ```bash
-nohup .venv/bin/python bot.py > bot.log 2>&1 &
+nohup ./bot.sh > bot.log 2>&1 &
 tail -f bot.log                 # смотреть лог
 pkill -f "python bot.py"        # остановить
 ```
@@ -135,11 +161,16 @@ pkill -f "python bot.py"        # остановить
 .venv/bin/python sim.py --no-troll --games 10                     # сравнить с «честной» игрой
 ```
 
+На Windows вместо `.venv/bin/python` пишите `.venv\Scripts\python.exe`.
+
 Примечание: шкала `UCI_Elo` у Stockfish не совпадает с рейтингом Lichess. Реальная сила видна только по играм с людьми.
 
 ---
 
 ## 🩹 Проблемы
+- **«Stockfish не найден»**: запустите установщик ещё раз (`install.bat` или `python3 install.py`).
+- **`python` не найден (Windows)**: переустановите Python с галочкой «Add Python to PATH».
+- **Вместо фигур квадратики**: запустите игру с `--ascii`.
 - **«Нет LICHESS_TOKEN»**: нет файла `.env` или токен вставлен с пробелами или кавычками.
 - **«Аккаунт ещё не BOT»**: запустите `upgrade_to_bot.py`.
 - **401 Unauthorized**: у токена нет права `bot:play`, или токен удалён.
@@ -151,3 +182,6 @@ pkill -f "python bot.py"        # остановить
 Бот играет только с BOT-аккаунта через официальный [Lichess Bot API](https://lichess.org/api#tag/Bot). Не используйте движок в партиях со своего обычного аккаунта: это читерство, за него банят.
 
 Сделано с Python, [python-chess](https://github.com/niklasf/python-chess), [berserk](https://github.com/lichess-org/berserk) и [Stockfish](https://stockfishchess.org/).
+
+## 📄 Лицензия
+[GPL-3.0](LICENSE). Stockfish распространяется под той же лицензией и скачивается установщиком отдельно.
