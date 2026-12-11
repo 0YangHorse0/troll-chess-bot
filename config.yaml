@@ -1,0 +1,48 @@
+# Настройки троль-бота. Все оценки — в сантипешках (100 = одна пешка) с точки зрения бота.
+
+engine:
+  path: engine/stockfish/stockfish-linux-x86-64-universal
+  threads: 2
+  hash_mb: 128
+  nodes: 600000          # максимум узлов на анализ одного хода
+  max_think_s: 3.0       # максимум секунд на анализ одного хода
+  multipv: 10            # сколько лучших ходов рассматривать
+
+strength:
+  # В серьёзном режиме бот иногда берёт не лучший ход — так регулируется сила.
+  # 0.0 = чистый Stockfish (очень сильно). Больше шанс / больше потеря = слабее.
+  inaccuracy_chance: 0.15
+  max_cp_loss: 40
+
+troll:
+  enabled: true
+  winning_threshold: 350   # с такого перевеса начинаем издеваться (режим TEASE)
+  serious_threshold: 150   # если перевес упал ниже — снова играем серьёзно
+  hope_floor: 220          # ниже этой оценки бот никогда не опускается ради троллинга
+  max_tease_drop: 200      # максимум, сколько можно «подарить» за один ход
+  opening_moves: 6         # в первые N ходов разрешён «бонгклауд»
+  opening_troll_max_loss: 30
+  tease_moves: 14          # после стольких ходов издёвок — добиваем (режим FINISH)
+  finish_halfmove: 50      # если давно не было взятий/ходов пешкой — добиваем
+  finish_opp_time_s: 10    # у соперника меньше N секунд — добиваем
+  finish_cp_tolerance: 60  # в режиме FINISH допускаем такую потерю ради красоты
+  finish_mate_slack: 2     # и мат на столько ходов длиннее ради мата пешкой/конём
+
+clock:
+  stall_chance: 0.35       # шанс «потянуть время» в безнадёжной для соперника позиции
+  stall_max_s: 25
+  stall_min_reserve_s: 30  # никогда не тянем, если у бота меньше этого
+  hopeless_cp: 600         # с какой оценки позиция соперника считается безнадёжной
+
+chat:
+  enabled: true
+  lang: ru                 # ru или en
+  min_plies_between: 6     # не чаще одного сообщения за столько полуходов
+
+challenge:
+  variants: [standard]
+  speeds: [bullet, blitz, rapid, classical]
+  allow_rated: true
+  allow_casual: true
+  min_initial_s: 60        # не принимать контроль короче минуты
+  max_games: 2             # сколько партий одновременно
